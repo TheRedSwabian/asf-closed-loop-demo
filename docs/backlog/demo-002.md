@@ -34,3 +34,11 @@ dafür nicht. Die Anforderungen stehen im Repository: REQ_39, REQ_40 und REQ_59.
   Bool: `TRUE`, sobald der Timer das Licht ausgeschaltet hat, `FALSE` ab der nächsten Bedienung.
   Dazu kommt `RteGetAutoOffState()`. Keine andere Komponente liest ihn; die Konsole zeigt ihn
   nicht an.
+- **Mocks in den Unit-Tests** (Entscheidung des Autors, 2026-12-01): Die Unit-Tests von
+  `auto_off` legen den Mock als `NiceMock<class_mockup>` an, nicht mit `CREATE_MOCK`. Ein Test
+  ruft die Komponente über viele Takte auf, und jeder nicht erwartete RTE-Aufruf schreibt sonst
+  eine gmock-Warnung ins Testprotokoll.
+- **Titel der Tests** (Entscheidung des Autors, 2026-12-01): Der Titel eines `.. test::` ist der
+  Name des Testfalls, wie GoogleTest ihn meldet: `<Suite>.<Test>` aus `TEST(<Suite>, <Test>)` oder
+  `TEST_F(<Suite>, <Test>)`, z. B. `AutoOffTest.SwitchesOffAfterTimeout`. Die
+  Traceability-Prüfung findet den Test nur unter diesem Namen.
