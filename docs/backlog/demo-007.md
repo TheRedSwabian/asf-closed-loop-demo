@@ -23,6 +23,11 @@ Ihr Item DEMO-010 ist hierin aufgegangen.
 
 Ob `build.ps1` dasselbe tut, ist nicht geprüft.
 
+Am 2026-12-01 auch in avengineers/SPLed `develop` gesehen, das dasselbe `build.sh` hat: Ein
+Selbsttest schlug fehl, und `./build.sh --selftests` endete trotzdem mit „Script completed
+successfully.“ und Exit 0. Der Lauf von DEMO-002 am selben Tag (Pull Request 12) las das
+Urteil deshalb aus `test/output/test-report.xml`.
+
 **Acceptance Criteria**:
 - [ ] `./build.sh --selftests` endet mit einem Code ungleich 0, wenn ein Test fehlschlägt oder
   einen Fehler hat, und mit 0, wenn alle bestehen.
