@@ -12,6 +12,17 @@ Each variant (Disco, Sleep, Spa, etc.) compiles into separate binaries using sha
 - **Build Kits**: `prod` (production C code) vs `test` (C++ with GoogleTest for unit testing)
 - **Feature Configuration**: KConfig system (`KConfig` file) drives conditional compilation via CMake variables
 
+## Platforms
+
+This repository is a fork for a demo, and nothing in it goes back upstream.
+Local work runs on Windows: build, tests and the gate use `build.ps1`, and the product is demonstrated as `spled.exe` on Windows.
+CI runs on Linux in addition, and its build, tests and report checks must be green.
+
+How the program behaves on Linux or in the dev container when a person operates it is not a goal.
+A finding about it, such as `KeyboardInterfaceIsKeyPressed()` consuming stdin characters on POSIX, is not a defect of an item:
+mention it in the report, and do not stop the work for it.
+Keep component code portable all the same, because CI builds and tests it on Linux.
+
 ## Critical Developer Workflows
 
 ### Environment Setup
@@ -91,6 +102,8 @@ Tests are **Python-based** using pytest for build validation and report checks:
 ```
 
 Coverage baseline: each variant's `test_reports` fails when a coverage metric of the variant (lines, functions, branches, conditions) drops below its value in `test/coverage_baseline.json`. The values are per platform, because `rte.c` compiles a POSIX-only block and gcovr measures different code on Linux and Windows. CI checks the Linux values; `build.ps1 -selftests` on Windows checks the Windows values. After a report build, run the script on the platform you built on, with every variant whose report build you ran, and commit the changed `test/coverage_baseline.json` with the change. The script never lowers a value. Commands: Linux and the dev container `.venv/bin/python test/coverage_baseline.py <variant>...`; Windows `.venv\Scripts\python test\coverage_baseline.py <variant>...`.
+Local work runs on Windows (see "Platforms"), so a change updates the Windows values.
+The Linux values stay as they are, and CI checks that the Linux coverage does not drop below them.
 
 Component unit tests: GTest/GMock in `components/*/test/*.cc` files, run via `test` build kit.
 
@@ -113,13 +126,13 @@ CI is a **thin wrapper**: it only sets up the OS and calls the build scripts, so
 
 An item runs through the closed loop on this gate:
 
-- **Gate**: `scripts/gate`, run from the repository root in the dev container. It runs the
-  checks of the CI's pull request job, `./build.sh --install` and
-  `./build.sh --selftests --marker gate_develop_pr`: every variant is built, and every
-  selftest and report check passes. `pypeline run` is not the gate: it only sets up the
-  environment.
-- **CI**: confirms the gate on the pull request. It runs the same checks on a bare Linux
-  runner, so every check also runs locally.
+- **Gate**: run from the repository root on Windows: `.\build.ps1 -install`, then `.\build.ps1 -selftests -marker gate_develop_pr`.
+  Every variant is built, and every selftest and report check passes.
+  `pypeline run` is not the gate: it only sets up the environment.
+- **Verdict**: until DEMO-007 is done, `build.ps1 -selftests` ends with exit code 0 even when a test fails.
+  Read the verdict from `test/output/test-report.xml`, and the GoogleTest results from the components' `junit.xml` files under `build/`.
+- **CI**: confirms the gate on the pull request with the same marker on a bare Linux runner.
+  `scripts/gate` runs these checks on Linux and in the dev container; it is not the gate of this fork.
 
 ## SPL-Specific CMake Patterns
 
