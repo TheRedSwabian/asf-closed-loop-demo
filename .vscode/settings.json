@@ -145,5 +145,6 @@
     },
     "editor.tabSize": 4,
     "python-envs.pythonProjects": [],
-    "peacock.remoteColor": "#215732"
+    "peacock.remoteColor": "#215732",
+    "polyspace.analysisOptions.manualSetup.build": "FROM_POLYSPACE_OPTIONS"
 }
