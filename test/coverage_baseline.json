@@ -45,15 +45,15 @@
             "condition_percent": 93.8
         },
         "IDEA/Sloemada": {
-            "line_percent": 90.4,
+            "line_percent": 91.4,
             "function_percent": 100.0,
-            "branch_percent": 89.5,
+            "branch_percent": 92.0,
             "condition_percent": 100.0
         },
         "Sleep": {
-            "line_percent": 90.4,
+            "line_percent": 91.4,
             "function_percent": 100.0,
-            "branch_percent": 89.5,
+            "branch_percent": 92.0,
             "condition_percent": 100.0
         },
         "Spa": {
