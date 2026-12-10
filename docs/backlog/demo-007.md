@@ -21,7 +21,10 @@ Der Kommentar an `|| true` sagt, warum: Die CI wertet den JUnit-Bericht aus
 unabhängig gefunden: Ein absichtlich roter Report-Test, und `build.sh` endete trotzdem mit 0.
 Ihr Item DEMO-010 ist hierin aufgegangen.
 
-Ob `build.ps1` dasselbe tut, ist nicht geprüft.
+`build.ps1` tut dasselbe: Die Loop von DEMO-002 sah am 2026-12-10 unter Windows einen Lauf mit
+einem fehlgeschlagenen Test, und `build.ps1 -selftests` endete mit 0. Dieselbe Loop sah, dass
+`test_unittests` in `test/output/test-report.xml` auch dann besteht, wenn GoogleTest-Tests
+fehlschlagen; nur die `junit.xml` der Komponenten zeigt sie.
 
 Am 2026-12-01 auch in avengineers/SPLed `develop` gesehen, das dasselbe `build.sh` hat: Ein
 Selbsttest schlug fehl, und `./build.sh --selftests` endete trotzdem mit „Script completed
