@@ -98,6 +98,7 @@
             "id": "component",
             "description": "Which component do you want to select?",
             "options": [
+                "components/auto_off",
                 "components/brightness_controller",
                 "components/console_interface",
                 "components/examples/flight_controller",
