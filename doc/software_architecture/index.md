@@ -9,6 +9,7 @@
 
 {% set selected = build_config.components_info | default([]) | map(attribute='name') | list %}
 {% set spled_brightness = 'components_spled' in selected and 'components_brightness_controller' in selected and config.BRIGHTNESS_ADJUSTMENT_ENABLED %}
+{% set spled_auto_off = 'components_spled' in selected and 'components_auto_off' in selected and config.AUTO_OFF %}
 {% set power_button_calls = ['IsKeyPressed', 'SetPowerKeyPressedEvent'] %}
 {% set power_signal_processing_calls = ['GetPowerKeyPressedEvent', 'GetPowerState', 'SetPowerState'] %}
 {% set main_control_knob_calls = ['GetMainKnobValue', 'IsKeyPressed', 'SetMainKnobValue'] %}
@@ -28,6 +29,7 @@
 {%- if config.BRIGHTNESS_ADJUSTMENT_PERIOD %}
 {%- set light_controller_calls = light_controller_calls + ['GetBrightnessAdjustmentCounter'] %}
 {%- endif %}
+{% set auto_off_calls = ['GetPowerKeyPressedEvent', 'GetPowerState', 'IsKeyPressed', 'SetAutoOffState', 'SetPowerState'] %}
 {% set console_interface_calls = ['GetLightValue'] %}
 {% set rte_calls = [] %}
 {%- if 'components_power_button' in selected %}
@@ -44,6 +46,9 @@
 {%- endif %}
 {%- if 'components_light_controller' in selected %}
 {%- set rte_calls = rte_calls + light_controller_calls %}
+{%- endif %}
+{%- if 'components_auto_off' in selected %}
+{%- set rte_calls = rte_calls + auto_off_calls %}
 {%- endif %}
 {%- if 'components_console_interface' in selected %}
 {%- set rte_calls = rte_calls + console_interface_calls %}
@@ -78,6 +83,9 @@ classDiagram
     spled ..> power_button : powerButton
     spled ..> power_signal_processing : powerSignalProcessing
     spled ..> main_control_knob : mainControlKnob
+{% if spled_auto_off %}
+    spled ..> auto_off : autoOff
+{% endif %}
 {% if spled_brightness %}
     spled ..> brightness_controller : brightnessController
 {% endif %}
@@ -128,6 +136,15 @@ classDiagram
 {%- endif %}
     }
     light_controller ..> rte : {{ light_controller_calls | sort | join(', ') }}
+{% endif %}
+{% if 'components_auto_off' in selected %}
+    class auto_off["AutoOff"] {
+        <<component>>
+{%- if spled_auto_off %}
+        +autoOff()
+{%- endif %}
+    }
+    auto_off ..> rte : {{ auto_off_calls | sort | join(', ') }}
 {% endif %}
 {% if 'components_console_interface' in selected %}
     class console_interface["ConsoleInterface"] {

@@ -11,7 +11,11 @@ _ANNOTATION = re.compile(r"^<<[^>]+>>$")
 _CLASS = re.compile(r'^\s*class\s+([a-z][a-z0-9_]*)\["[^"]+"\]\s*(\{\s*)?$')
 _RELATION = re.compile(r"^\s*([a-z][a-z0-9_]*)\s*\.\.>\s*([a-z][a-z0-9_]*)(?:\s*:\s*(.+?))?\s*$")
 _NOT_PRODUCT = ("platform_types", "examples_", "test_")
-_PERIOD_MEMBERS = ("GetBrightnessAdjustmentCounter()", "SetBrightnessAdjustmentCounter()")
+# (feature, rte members shown exactly when the feature is set)
+FEATURE_RTE_MEMBERS = [
+    ("BRIGHTNESS_ADJUSTMENT_PERIOD", ("GetBrightnessAdjustmentCounter()", "SetBrightnessAdjustmentCounter()")),
+    ("AUTO_OFF", ("SetAutoOffState()",)),
+]
 
 # (caller, call, feature, shown when the feature is set)
 KCONFIG_CALLS = [
@@ -114,9 +118,10 @@ def assert_architecture_diagram(build_dir: Path) -> None:
         assert (call in calls) == should_show, f"{build_dir}: {caller} {'misses' if should_show else 'shows'} {call} with {feature} {'set' if is_set else 'not set'} (calls to rte: {sorted(calls)})"
 
     members = "\n".join(_class_body(source, "rte"))
-    period_set = bool(features.get("BRIGHTNESS_ADJUSTMENT_PERIOD"))
-    for member in _PERIOD_MEMBERS:
-        assert (member in members) == period_set, f"{build_dir}: rte class body {'misses' if period_set else 'shows'} {member} with BRIGHTNESS_ADJUSTMENT_PERIOD {'set' if period_set else 'not set'}"
+    for feature, feature_members in FEATURE_RTE_MEMBERS:
+        is_set = bool(features.get(feature))
+        for member in feature_members:
+            assert (member in members) == is_set, f"{build_dir}: rte class body {'misses' if is_set else 'shows'} {member} with {feature} {'set' if is_set else 'not set'}"
 
     called: dict[str, set[str]] = {name: set() for name in declared}
     for _, dst, calls in relations:
