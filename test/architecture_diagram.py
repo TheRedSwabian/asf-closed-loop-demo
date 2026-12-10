@@ -22,6 +22,17 @@ KCONFIG_CALLS = [
     ("brightness_controller", "GetMainKnobValue", "BRIGHTNESS_ADJUSTMENT_AUTOMATIC", False),
 ]
 
+# (component, runnable, feature that guards the call or None): the runnables spled() calls in components/spled/src/spled.c
+SPLED_RUNNABLES = [
+    ("power_button", "powerButton", None),
+    ("power_signal_processing", "powerSignalProcessing", None),
+    ("auto_off", "autoOff", "AUTO_OFF"),
+    ("main_control_knob", "mainControlKnob", None),
+    ("brightness_controller", "brightnessController", "BRIGHTNESS_ADJUSTMENT_ENABLED"),
+    ("light_controller", "lightController", None),
+    ("console_interface", "consoleInterface", None),
+]
+
 
 def _declared_classes(source: str) -> set[str]:
     return {m.group(1) for m in map(_CLASS.match, source.splitlines()) if m}
@@ -112,6 +123,11 @@ def assert_architecture_diagram(build_dir: Path) -> None:
         calls = {c for src, dst, cs in relations if src == caller and dst == "rte" for c in cs}
         should_show = is_set == shown_when_set
         assert (call in calls) == should_show, f"{build_dir}: {caller} {'misses' if should_show else 'shows'} {call} with {feature} {'set' if is_set else 'not set'} (calls to rte: {sorted(calls)})"
+
+    if "spled" in declared:
+        expected_edges = {(component, runnable) for component, runnable, feature in SPLED_RUNNABLES if component in declared and (feature is None or features.get(feature))}
+        spled_edges = {(dst, call) for src, dst, cs in relations if src == "spled" for call in cs}
+        assert spled_edges == expected_edges, f"{build_dir}: spled edges differ from the runnables spled() calls: missing {sorted(expected_edges - spled_edges)}, extra {sorted(spled_edges - expected_edges)}"
 
     members = "\n".join(_class_body(source, "rte"))
     period_set = bool(features.get("BRIGHTNESS_ADJUSTMENT_PERIOD"))
