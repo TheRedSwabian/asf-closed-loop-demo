@@ -9,8 +9,11 @@
 
 {% set selected = build_config.components_info | default([]) | map(attribute='name') | list %}
 {% set spled_brightness = 'components_spled' in selected and 'components_brightness_controller' in selected and config.BRIGHTNESS_ADJUSTMENT_ENABLED %}
+{% set auto_off_enabled = 'components_auto_off' in selected and config.AUTO_OFF %}
+{% set spled_auto_off = 'components_spled' in selected and auto_off_enabled %}
 {% set power_button_calls = ['IsKeyPressed', 'SetPowerKeyPressedEvent'] %}
 {% set power_signal_processing_calls = ['GetPowerKeyPressedEvent', 'GetPowerState', 'SetPowerState'] %}
+{% set auto_off_calls = ['GetPowerKeyPressedEvent', 'GetPowerState', 'IsKeyPressed', 'SetAutoOffState', 'SetPowerState'] %}
 {% set main_control_knob_calls = ['GetMainKnobValue', 'IsKeyPressed', 'SetMainKnobValue'] %}
 {% set brightness_controller_calls = ['SetBrightnessValue'] %}
 {%- if config.BRIGHTNESS_ADJUSTMENT_AUTOMATIC %}
@@ -35,6 +38,9 @@
 {%- endif %}
 {%- if 'components_power_signal_processing' in selected %}
 {%- set rte_calls = rte_calls + power_signal_processing_calls %}
+{%- endif %}
+{%- if auto_off_enabled %}
+{%- set rte_calls = rte_calls + auto_off_calls %}
 {%- endif %}
 {%- if 'components_main_control_knob' in selected %}
 {%- set rte_calls = rte_calls + main_control_knob_calls %}
@@ -77,6 +83,9 @@ classDiagram
     }
     spled ..> power_button : powerButton
     spled ..> power_signal_processing : powerSignalProcessing
+{% if spled_auto_off %}
+    spled ..> auto_off : autoOff
+{% endif %}
     spled ..> main_control_knob : mainControlKnob
 {% if spled_brightness %}
     spled ..> brightness_controller : brightnessController
@@ -101,6 +110,17 @@ classDiagram
 {%- endif %}
     }
     power_signal_processing ..> rte : {{ power_signal_processing_calls | sort | join(', ') }}
+{% endif %}
+{% if 'components_auto_off' in selected %}
+    class auto_off["AutoOff"] {
+        <<component>>
+{%- if spled_auto_off %}
+        +autoOff()
+{%- endif %}
+    }
+{% if auto_off_enabled %}
+    auto_off ..> rte : {{ auto_off_calls | sort | join(', ') }}
+{% endif %}
 {% endif %}
 {% if 'components_main_control_knob' in selected %}
     class main_control_knob["MainControlKnob"] {
