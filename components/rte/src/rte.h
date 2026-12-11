@@ -12,11 +12,11 @@
 /**
  * @brief Key code definition for Arrow Up
  */
-#define CONTROL_KEY_UP 0x26 /* polyspace MISRA-C3:2.5 [Justified:Low] "Macro consumed by other components' translation units (main_control_knob); not unused at project level" */
+#define CONTROL_KEY_UP 0x26 /* polyspace MISRA-C3:2.5 [Justified:Low] "Macro consumed by other components' translation units (main_control_knob, auto_off); not unused at project level" */
 /**
  * @brief Key code definition for Arrow Down
  */
-#define CONTROL_KEY_DOWN 0x28 /* polyspace MISRA-C3:2.5 [Justified:Low] "Macro consumed by other components' translation units (main_control_knob); not unused at project level" */
+#define CONTROL_KEY_DOWN 0x28 /* polyspace MISRA-C3:2.5 [Justified:Low] "Macro consumed by other components' translation units (main_control_knob, auto_off); not unused at project level" */
 
 /**
  * @brief Key code definition for Power Button 'P'
@@ -173,6 +173,23 @@ void RteSetBrightnessAdjustmentCounter(uint32_t counter);
  */
 void RteGetBrightnessAdjustmentCounter(uint32_t *const counter);
 #endif // CONFIG_BRIGHTNESS_ADJUSTMENT_PERIOD
+
+#ifdef CONFIG_AUTO_OFF
+/**
+ * @brief Sets the auto-off state.
+ *
+ * @param[in] autoOffState TRUE once the auto-off timer has switched the light off,
+ *                         FALSE from the next user activity.
+ */
+void RteSetAutoOffState(bool_t autoOffState);
+
+/**
+ * @brief Gets the auto-off state.
+ *
+ * @return TRUE if the auto-off timer has switched the light off and no user activity followed, FALSE otherwise.
+ */
+bool_t RteGetAutoOffState(void);
+#endif // CONFIG_AUTO_OFF
 
 /**
  * @brief Sets the off course state.
